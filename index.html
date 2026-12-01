@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Беговой дневник</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏃</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--tx:#15181b;--mu:#757b82;--ln:#e4e6e2;--ac:#f0501e;--ac2:#fbd5c6;--in:#f3f4f1}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1012;--card:#171a1d;--tx:#f1f2f3;--mu:#8a9097;--ln:#262a2e;--ac:#ff6a38;--ac2:#4a2417;--in:#0e1012}}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+.num,h1,h2{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:42px;line-height:1;margin:0;font-weight:700;letter-spacing:-.01em}
+h1 i{font-style:normal;color:var(--ac)}
+h2{font-size:22px;margin:0 0 12px;font-weight:700}
+.sub{color:var(--mu);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px 16px}
+.stat .num{font-size:34px;line-height:1.05;font-weight:700}
+.stat .num small{font-size:16px;color:var(--mu);font-weight:500;margin-left:3px}
+.stat span{color:var(--mu);font-size:13px}
+.stat.hero{background:var(--ac);border-color:var(--ac);color:#fff}
+.stat.hero span{color:#ffe6dc}.stat.hero small{color:#ffe6dc}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+select,input,button{font:inherit;color:var(--tx)}
+select,input{background:var(--in);border:1px solid var(--ln);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+select{width:auto}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:500}
+button:hover{border-color:var(--mu)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.pri:hover{filter:brightness(1.06)}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;padding:7px 14px}
+.seg button.on{background:var(--tx);color:var(--bg)}
+.form{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;align-items:end}
+.f1{grid-column:span 3}.f2{grid-column:span 4}.f3{grid-column:span 2}.f4{grid-column:span 3}
+.f5{grid-column:span 12;display:flex;gap:10px;align-items:center}
+.f5 .hint{color:var(--mu);font-size:13px;margin-left:auto}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#chart{width:100%;height:auto;display:block;overflow:visible}
+#chart text{fill:var(--mu);font:12px Barlow,system-ui,sans-serif}
+#chart .bar{fill:var(--ac);transition:opacity .15s}
+#chart .bar:hover{opacity:.75}
+#chart .vl{fill:var(--tx)!important;font-weight:600}
+.legend{display:flex;gap:16px;color:var(--mu);font-size:13px;margin-top:6px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ac);vertical-align:-1px;margin-right:6px}
+.legend u{display:inline-block;width:16px;border-top:2px dashed var(--tx);vertical-align:3px;margin-right:6px}
+.wk{display:grid;grid-template-columns:130px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
+.wk:first-of-type{border-top:0}
+.wk .d{font-weight:600}
+.chip{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;margin-top:2px}
+.meter{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.vals{display:flex;gap:18px;align-items:baseline}
+.vals .num{font-size:26px;font-weight:700}
+.vals small{color:var(--mu);font-size:13px;margin-left:2px}
+.vals div:not(:first-child) .num{font-size:20px;font-weight:500}
+.acts{display:flex;gap:6px}
+.acts button{padding:5px 10px;font-size:13px}
+.empty{color:var(--mu);padding:26px 0;text-align:center}
+.warn{background:var(--ac2);color:var(--ac);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-weight:500}
+.foot{color:var(--mu);font-size:13px;margin-top:6px}
+@media(max-width:720px){
+ .f1,.f2,.f4{grid-column:span 12}.f3{grid-column:span 6}
+ .wk{grid-template-columns:1fr auto}.wk .mid{grid-column:1/-1;order:3}
+ .vals{flex-wrap:wrap;gap:4px 14px}
+ h1{font-size:36px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Беговой <i>дневник</i></h1>
+    <p class="sub">Недельный объём: километры и время. Данные хранятся в вашем браузере.</p>
+  </div>
+  <div class="row">
+    <button id="exp">Скачать копию</button>
+    <button id="imp">Загрузить копию</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<div id="warn" class="warn" hidden>Браузер не даёт сохранять данные на этом устройстве. Скачайте копию, чтобы не потерять записи.</div>
+
+<section class="stats" id="stats"></section>
+
+<section class="card">
+  <div class="row spread" style="margin-bottom:10px">
+    <h2 style="margin:0">Динамика</h2>
+    <div class="row">
+      <div class="seg" id="metric">
+        <button data-v="km" class="on">Км</button><button data-v="t">Время</button><button data-v="p">Темп</button>
+      </div>
+      <select id="range" aria-label="Период">
+        <option value="12">12 недель</option><option value="26" selected>26 недель</option><option value="52">52 недели</option><option value="0">Всё время</option>
+      </select>
+    </div>
+  </div>
+  <svg id="chart" viewBox="0 0 860 280" role="img" aria-label="График по неделям"></svg>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="card">
+  <h2 id="ftitle">Добавить неделю</h2>
+  <div class="form">
+    <div class="f1"><label for="date">Любой день недели</label><input id="date" type="date"></div>
+    <div class="f2"><label for="name">Название недели</label><input id="name" list="names" maxlength="40" placeholder="Например, разгрузочная"></div>
+    <div class="f3"><label for="km">Километры</label><input id="km" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"></div>
+    <div class="f4"><label>Время</label><div class="t2"><input id="h" type="number" min="0" step="1" inputmode="numeric" placeholder="часы" aria-label="Часы"><input id="m" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="минуты" aria-label="Минуты"></div></div>
+    <div class="f5"><button class="pri" id="save">Сохранить неделю</button><button id="cancel" hidden>Отмена</button><span class="hint" id="msg"></span></div>
+  </div>
+  <datalist id="names"></datalist>
+</section>
+
+<section class="card">
+  <h2>Все недели</h2>
+  <div id="list"></div>
+</section>
+</main>
+
+<script>
+const KEY='run-weeks-v1', $=id=>document.getElementById(id);
+let D=[], mem=null, editId=null, metric='km';
+
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)?r:[]}catch(e){return mem||[]}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){mem=D;$('warn').hidden=false}}
+
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function monday(s){const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)}
+const sd=d=>d.toLocaleDateString('ru',{day:'numeric',month:'short'}).replace('.','');
+function span(s){const a=parse(s),b=new Date(a);b.setDate(b.getDate()+6);return sd(a)+' – '+sd(b)}
+const nf=(x,n=1)=>x.toLocaleString('ru',{minimumFractionDigits:n,maximumFractionDigits:n});
+const fmtT=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const fmtP=p=>{if(!p)return '–';let m=Math.floor(p),s=Math.round((p-m)*60);if(s==60){m++;s=0}return m+':'+String(s).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sorted=()=>[...D].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+
+function stats(){
+  const r=sorted(),km=r.reduce((s,x)=>s+x.km,0),min=r.reduce((s,x)=>s+x.min,0);
+  const last4=r.slice(-4),avg4=last4.length?last4.reduce((s,x)=>s+x.km,0)/last4.length:0;
+  const best=r.reduce((b,x)=>x.km>(b?b.km:-1)?x:b,null);
+  const c=(cls,v,u,l)=>`<div class="stat ${cls}"><div class="num">${v}<small>${u}</small></div><span>${l}</span></div>`;
+  $('stats').innerHTML=
+    c('hero',nf(km),'км','всего')+
+    c('',fmtT(min),'ч','всего времени')+
+    c('',fmtP(km?min/km:0),'/км','средний темп')+
+    c('',nf(avg4),'км','в неделю, последние 4')+
+    c('',best?nf(best.km):'–','км','рекордная неделя')+
+    c('',r.length,'','недель в дневнике');
+}
+
+function chart(){
+  const n=+$('range').value;let r=sorted();if(n)r=r.slice(-n);
+  const all=sorted();
+  const val=x=>metric=='km'?x.km:metric=='t'?x.min/60:(x.km?x.min/x.km:0);
+  const unit=metric=='km'?'км':metric=='t'?'ч':'мин/км';
+  const svg=$('chart'),W=860,H=280,pl=44,pr=8,pt=18,pb=30;
+  if(!r.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Пока нет данных — добавьте первую неделю ниже</text>`;$('legend').innerHTML='';return}
+  const vs=r.map(val);let max=Math.max(...vs,0.001);
+  const step=[1,2,5,10,20,25,50,100,200,500].find(s=>max/s<=5)||1000;
+  const top=metric=='p'?Math.ceil(max*1.1):Math.ceil(max/step)*step;const yt=metric=='p'?Math.ceil(top/4):step;
+  const y=v=>pt+(H-pt-pb)*(1-v/top),bw=(W-pl-pr)/r.length,w=Math.min(bw*.68,46);
+  let s='';
+  for(let t=0;t<=top+.001;t+=yt){s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ln)"/><text x="${pl-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`}
+  const every=Math.ceil(r.length/12),few=r.length<=14;
+  r.forEach((x,i)=>{
+    const cx=pl+bw*i+bw/2,v=vs[i],h=H-pb-y(v);
+    const tip=`${span(x.date)}${x.name?' · '+x.name:''}\n${nf(x.km)} км · ${fmtT(x.min)} · ${fmtP(x.km?x.min/x.km:0)} /км`;
+    s+=`<rect class="bar" x="${cx-w/2}" y="${y(v)}" width="${w}" height="${Math.max(h,1)}" rx="4"><title>${esc(tip)}</title></rect>`;
+    if(few&&v>0)s+=`<text class="vl" x="${cx}" y="${y(v)-5}" text-anchor="middle">${metric=='p'?fmtP(v):metric=='t'?fmtT(v*60):nf(v)}</text>`;
+    if(i%every==0)s+=`<text x="${cx}" y="${H-9}" text-anchor="middle">${sd(parse(x.date))}</text>`;
+  });
+  if(metric!='p'&&r.length>2){
+    const pts=r.map((x,i)=>{const k=all.indexOf(x),sl=all.slice(Math.max(0,k-3),k+1);return[pl+bw*i+bw/2,y(sl.reduce((a,b)=>a+val(b),0)/sl.length)]});
+    s+=`<polyline fill="none" stroke="var(--tx)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+  }
+  svg.innerHTML=s;
+  $('legend').innerHTML=`<span><b></b>${unit} за неделю</span>`+(metric!='p'&&r.length>2?`<span><u></u>среднее за 4 недели</span>`:'');
+}
+
+function list(){
+  const r=sorted().reverse(),mx=Math.max(...r.map(x=>x.km),1);
+  $('list').innerHTML=r.length?r.map(x=>`<div class="wk">
+    <div><div class="d">${span(x.date)}</div>${x.name?`<span class="chip">${esc(x.name)}</span>`:''}</div>
+    <div class="mid"><div class="vals"><div><span class="num">${nf(x.km)}</span><small>км</small></div><div><span class="num">${fmtT(x.min)}</span><small>ч</small></div><div><span class="num">${fmtP(x.km?x.min/x.km:0)}</span><small>/км</small></div></div><div class="meter"><i style="width:${x.km/mx*100}%"></i></div></div>
+    <div class="acts"><button data-e="${x.id}">Изменить</button><button data-d="${x.id}">Удалить</button></div></div>`).join(''):'<div class="empty">Здесь появятся ваши недели. Заполните форму выше и нажмите «Сохранить неделю».</div>';
+  const names=[...new Set(['Разгрузочная','Рабочая','Ударная','Восстановительная','Соревновательная',...D.map(x=>x.name).filter(Boolean)])];
+  $('names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+}
+
+const render=()=>{stats();chart();list()};
+
+function reset(){editId=null;$('name').value=$('km').value=$('h').value=$('m').value='';$('date').value=iso(new Date());$('ftitle').textContent='Добавить неделю';$('save').textContent='Сохранить неделю';$('cancel').hidden=true}
+function say(t){$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent==t)$('msg').textContent=''},2500)}
+
+$('save').onclick=()=>{
+  const date=$('date').value,km=parseFloat(String($('km').value).replace(',','.'))||0,h=parseInt($('h').value)||0,m=parseInt($('m').value)||0;
+  if(!date)return say('Выберите дату');
+  if(km<=0&&h+m<=0)return say('Введите километры или время');
+  const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:monday(date),name:$('name').value.trim(),km:Math.round(km*100)/100,min:h*60+m};
+  const i=D.findIndex(x=>x.id===rec.id);i>=0?D[i]=rec:D.push(rec);
+  persist();reset();render();say('Сохранено');
+};
+$('cancel').onclick=reset;
+$('list').onclick=e=>{
+  const ed=e.target.dataset.e,de=e.target.dataset.d;
+  if(ed){const x=D.find(v=>v.id===ed);editId=ed;$('date').value=x.date;$('name').value=x.name;$('km').value=x.km||'';$('h').value=Math.floor(x.min/60)||'';$('m').value=x.min%60||'';$('ftitle').textContent='Изменить неделю';$('save').textContent='Обновить неделю';$('cancel').hidden=false;$('ftitle').scrollIntoView({behavior:'smooth'})}
+  if(de&&confirm('Удалить эту неделю?')){D=D.filter(v=>v.id!==de);persist();if(editId===de)reset();render()}
+};
+$('metric').onclick=e=>{const v=e.target.dataset.v;if(!v)return;metric=v;[...$('metric').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));chart()};
+$('range').onchange=chart;
+
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='run-diary-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const fr=new FileReader();
+  fr.onload=()=>{try{
+    const r=JSON.parse(fr.result);if(!Array.isArray(r))throw 0;
+    const ok=r.filter(x=>x&&x.date&&typeof x.km=='number'&&typeof x.min=='number').map(x=>({id:String(x.id||Date.now()+Math.random()),date:monday(x.date),name:String(x.name||''),km:x.km,min:x.min}));
+    const ids=new Set(D.map(x=>x.id));D=D.concat(ok.filter(x=>!ids.has(x.id)));persist();render();say('Загружено недель: '+ok.length);
+  }catch(err){alert('Не удалось прочитать файл. Нужна копия, скачанная из этого дневника.')}};
+  fr.readAsText(f);e.target.value='';
+};
+
+D=load();reset();render();
+</script>
+</body>
+</html>
